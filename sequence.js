@@ -4,7 +4,7 @@
   const section = $('.sequence'), stage = $('.stage'), visual = $('.visual');
   const canvas = $('#engine'), ctx = canvas.getContext('2d', {alpha:true});
   const loader = $('#videoPreloader'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const COUNT = 139, DURATION = 2600;
+  const COUNT = 139, DESKTOP_DURATION = 2300, MOBILE_DURATION = 2600;
   const cache = new Map(), pending = new Map();
   let bytes, pack, index = 0, ready = false, playing = false, raf = 0;
   let width = 1, height = 1, wheelCaptured = false, wheelTimer, touch = null;
@@ -158,12 +158,13 @@
   function play(dir) {
     if(playing || !canMove(dir))return;
     playing=true;const token=++playToken,from=index,to=dir>0?COUNT-1:0;
+    const duration=innerWidth<=760?MOBILE_DURATION:DESKTOP_DURATION;
     let start=null;
     prefetch(index,dir);
     function tick(now) {
       if(!playing || token!==playToken)return;
       if(start===null)start=now;
-      const fraction=clamp((now-start)/(DURATION*Math.abs(to-from)/(COUNT-1)));
+      const fraction=clamp((now-start)/(duration*Math.abs(to-from)/(COUNT-1)));
       const wanted=from+dir*Math.floor(Math.abs(to-from)*fraction);
       if(index!==wanted) {
         const next=index+dir;
@@ -172,7 +173,7 @@
           window.scrollTo({top:range()*index/(COUNT-1),behavior:'instant'});
         } else ensure(next).catch(()=>{stop();});
       }
-      if(index===to){playing=false;raf=0;return;}
+      if(index===to){playing=false;raf=0;wheelCaptured=false;clearTimeout(wheelTimer);return;}
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);

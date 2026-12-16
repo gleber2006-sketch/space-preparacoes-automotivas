@@ -3,6 +3,8 @@
 .stage{height:100svh;min-height:0;position:sticky;top:0;overflow:hidden}
 .visual{position:absolute;inset:0;overflow:hidden}
 @media(min-width:761px){
+  /* The full sequence needs only a short scroll on desktop. */
+  .sequence{height:112vh;height:112svh}
   .visual{background:#090c0e url('assets/engine-sequence/first.jpg') center top/cover no-repeat}
   .visual.ready{background:#090c0e}
 }
