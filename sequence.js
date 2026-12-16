@@ -36,18 +36,36 @@
     if (!im || !ctx) return;
     const iw=im.width||im.naturalWidth, ih=im.height||im.naturalHeight;
     const mobile=innerWidth<=760;
-    // A single scale preserves the complete frame, including both supplied endpoints.
-    const scale=Math.min(width/iw,(mobile?height:height)/ih);
+    // Fit the complete frame and fill wide screens with the workshop background.
+    const scale=Math.min(width/iw,height/ih);
     const dw=iw*scale, dh=ih*scale;
+    const x=(width-dw)/2;
     // Anchor the artwork at the top so the transparent navigation overlays it.
     const y=0;
     ctx.clearRect(0,0,width,height);
-    ctx.drawImage(im,(width-dw)/2,y,dw,dh);
+    if(!mobile && x>.5) {
+      // Continue the outer workshop scenery into the side gutters. The full
+      // central frame remains at one uniform scale, with no engine cropping.
+      const sw=Math.min(iw*.08,x/scale), edge=sw*scale;
+      for(let n=0;n<Math.ceil(x/edge);n++) {
+        const l=x-n*edge, r=x+dw+n*edge;
+        if(n%2===0) {
+          ctx.save();ctx.translate(l,y);ctx.scale(-1,1);
+          ctx.drawImage(im,0,0,sw,ih,0,0,edge,dh);ctx.restore();
+          ctx.save();ctx.translate(r+edge,y);ctx.scale(-1,1);
+          ctx.drawImage(im,iw-sw,0,sw,ih,0,0,edge,dh);ctx.restore();
+        } else {
+          ctx.drawImage(im,0,0,sw,ih,l-edge,y,edge,dh);
+          ctx.drawImage(im,iw-sw,0,sw,ih,r,y,edge,dh);
+        }
+      }
+    }
+    ctx.drawImage(im,x,y,dw,dh);
     if(!mobile && dh<height) {
       // Blend only the floor at the lower edge into the hero background.
       const fade=ctx.createLinearGradient(0,dh*.93,0,dh);
       fade.addColorStop(0,'rgba(9,12,14,0)');fade.addColorStop(1,'rgba(9,12,14,1)');
-      ctx.fillStyle=fade;ctx.fillRect((width-dw)/2,dh*.93,dw,dh*.07);
+      ctx.fillStyle=fade;ctx.fillRect(0,dh*.93,width,dh*.07);
     }
     visual.classList.add('ready');status();
   }

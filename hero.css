@@ -2,6 +2,10 @@
 .sequence{height:135vh;height:135svh;position:relative}
 .stage{height:100svh;min-height:0;position:sticky;top:0;overflow:hidden}
 .visual{position:absolute;inset:0;overflow:hidden}
+@media(min-width:761px){
+  .visual{background:#090c0e url('assets/engine-sequence/first.jpg') center top/cover no-repeat}
+  .visual.ready{background:#090c0e}
+}
 .visual img#fallback,.visual canvas{position:absolute;inset:0;width:100%;height:100%;transform:none;object-fit:contain;object-position:center top}
 .visual canvas{opacity:0;transition:none}
 .visual.ready canvas{opacity:1}
