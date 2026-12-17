@@ -4,6 +4,7 @@
   const section = $('.sequence'), stage = $('.stage'), visual = $('.visual');
   const canvas = $('#engine'), ctx = canvas.getContext('2d', {alpha:true});
   const loader = $('#videoPreloader'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width:760px), (max-width:950px) and (max-height:500px) and (orientation:landscape), (min-width:761px) and (max-width:1024px) and (orientation:portrait)');
   const COUNT = 139, DESKTOP_DURATION = 2300, MOBILE_DURATION = 2600;
   const cache = new Map(), pending = new Map();
   let bytes, pack, index = 0, ready = false, playing = false, raf = 0;
@@ -35,13 +36,13 @@
     const im=cache.get(index);
     if (!im || !ctx) return;
     const iw=im.width||im.naturalWidth, ih=im.height||im.naturalHeight;
-    const mobile=innerWidth<=760;
+    const mobile=phone.matches;
     // Fit the complete frame and fill wide screens with the workshop background.
     const scale=Math.min(width/iw,height/ih);
     const dw=iw*scale, dh=ih*scale;
     const x=(width-dw)/2;
-    // Anchor the artwork at the top so the transparent navigation overlays it.
-    const y=0;
+    // Center the artwork in its space on phones; keep the desktop anchor.
+    const y=mobile?(height-dh)*.5:0;
     ctx.clearRect(0,0,width,height);
     if(!mobile && x>.5) {
       // Continue the outer workshop scenery into the side gutters. The full
@@ -86,7 +87,7 @@
     return decode(await r.blob());
   }
   function evict(protectedIndex) {
-    const limit=innerWidth<=760?28:36;
+    const limit=phone.matches?28:36;
     while(cache.size>limit) {
       let far=-1, distance=-1;
       for(const k of cache.keys()) {
@@ -136,7 +137,7 @@
     try {
       progress(0,'CARREGANDO QUADROS');
       const config=await fetch('assets/engine-sequence/config.json?v=10').then(r=>{if(!r.ok)throw Error();return r.json()});
-      pack=innerWidth<=760?config.mobile:config;
+      pack=phone.matches?config.mobile:config;
       const [packed,first,last]=await Promise.all([
         fetchPacked(pack),image('assets/engine-sequence/first.jpg'),image('assets/engine-sequence/last.jpg')
       ]);
@@ -158,7 +159,7 @@
   function play(dir) {
     if(playing || !canMove(dir))return;
     playing=true;const token=++playToken,from=index,to=dir>0?COUNT-1:0;
-    const duration=innerWidth<=760?MOBILE_DURATION:DESKTOP_DURATION;
+    const duration=phone.matches?MOBILE_DURATION:DESKTOP_DURATION;
     let start=null;
     prefetch(index,dir);
     function tick(now) {

@@ -1,10 +1,18 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const menu=$('#menuButton');
-menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');$('nav').classList.toggle('open',open)});
-document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir menu');$('nav').classList.remove('open')}));
+const menuContact=document.createElement('button');
+menuContact.type='button';menuContact.className='mobile-contact-link';menuContact.textContent='Vamos conversar';
+$('nav').append(menuContact);
+menuContact.addEventListener('click',()=>openContact(menu));
+function setMenu(open){menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');$('nav').classList.toggle('open',open)}
+menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+document.addEventListener('click',e=>{if(!$('#header').contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){setMenu(false);menu.focus()}});
+matchMedia('(max-width:760px), (max-width:950px) and (max-height:500px) and (orientation:landscape), (min-width:761px) and (max-width:1024px) and (orientation:portrait)').addEventListener('change',()=>setMenu(false));
 const dialog=$('#contactDialog');let opener;
-function openContact(button,service){opener=button;if(service)$('#serviceSelect').value=service;dialog.showModal()}
+function openContact(button,service){setMenu(false);opener=button;if(service)$('#serviceSelect').value=service;dialog.showModal()}
 document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>openContact(b)));
 document.querySelectorAll('[data-service]').forEach(b=>b.addEventListener('click',()=>openContact(b,b.dataset.service)));
 $('.close').addEventListener('click',()=>dialog.close());
